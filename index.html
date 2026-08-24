@@ -1,0 +1,2600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory Security System</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #080b12;
+    color: #eef3ff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 24px;
+}
+
+.app {
+    width: min(900px, 100%);
+    background: #101522;
+    border: 1px solid #29344b;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    border-bottom: 1px solid #29344b;
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+}
+
+.title {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.title-icon {
+    font-size: 32px;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(22px, 4vw, 34px);
+}
+
+.subtitle {
+    color: #8e9ab3;
+    margin-top: 5px;
+    font-size: 14px;
+}
+
+.status {
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: #26151a;
+    border: 1px solid #63313c;
+    color: #ff8797;
+    font-size: 13px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status.unlocked {
+    background: #10261d;
+    border-color: #2d7650;
+    color: #71e6a2;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    background: #151c2b;
+    border: 1px solid #29344b;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+}
+
+.stat-label {
+    color: #8490aa;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.progress-wrap {
+    margin-bottom: 22px;
+}
+
+.progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #9ca8bf;
+    margin-bottom: 8px;
+}
+
+.progress {
+    height: 10px;
+    background: #1c2434;
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #72a7ff;
+    transition: width .4s ease;
+}
+
+.message {
+    min-height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: #cdd6e8;
+    font-size: 17px;
+    margin-bottom: 5px;
+}
+
+.countdown {
+    min-height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 38px;
+    font-weight: 800;
+    color: #72a7ff;
+}
+
+.input-timer {
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
+    font-weight: 800;
+    color: #72a7ff;
+    opacity: 0;
+    transition: all .2s ease;
+}
+
+.input-timer.active {
+    opacity: 1;
+}
+
+.input-timer.warning {
+    color: #ffd969;
+}
+
+.input-timer.danger {
+    color: #ff7181;
+    animation: timerPulse .6s infinite;
+}
+
+.input-progress {
+    text-align: center;
+    min-height: 24px;
+    color: #8490aa;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.input-progress.active {
+    color: #72a7ff;
+    font-weight: bold;
+}
+
+.sequence {
+    min-height: 58px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.sequence-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #303b52;
+    border: 1px solid #53617b;
+    transition: all .15s ease;
+}
+
+.sequence-dot.active {
+    background: #72a7ff;
+    box-shadow: 0 0 18px #72a7ff;
+}
+
+.sequence-dot.completed {
+    background: #71e6a2;
+    border-color: #71e6a2;
+    box-shadow: 0 0 12px rgba(113,230,162,.5);
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    max-width: 600px;
+    margin: 0 auto 22px;
+}
+
+.color-btn {
+    height: 120px;
+    border: 3px solid rgba(255,255,255,.12);
+    border-radius: 18px;
+    cursor: pointer;
+    transition:
+        transform .12s ease,
+        filter .12s ease,
+        box-shadow .12s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.color-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.12);
+}
+
+.color-btn:active:not(:disabled) {
+    transform: scale(.96);
+}
+
+.color-btn:disabled {
+    cursor: not-allowed;
+    opacity: .55;
+}
+
+.color-btn.flash {
+    transform: scale(1.07);
+    filter: brightness(1.65);
+    box-shadow: 0 0 40px currentColor;
+}
+
+.color-btn.correct-input {
+    animation: inputPulse .18s ease;
+}
+
+.red {
+    background: #d83b4b;
+    color: #ff6b7a;
+}
+
+.blue {
+    background: #337bd8;
+    color: #69a8ff;
+}
+
+.green {
+    background: #2d9b63;
+    color: #5ce69a;
+}
+
+.yellow {
+    background: #c99b25;
+    color: #ffd969;
+}
+
+.purple {
+    background: #8751c8;
+    color: #bd84ff;
+}
+
+.orange {
+    background: #d66a2e;
+    color: #ff985c;
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button.control {
+    border: 1px solid #40506e;
+    background: #1a2334;
+    color: #edf3ff;
+    padding: 12px 24px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button.control:hover {
+    background: #233049;
+}
+
+button.control.primary {
+    background: #315fba;
+    border-color: #4c7ed8;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ACCESS SCREEN */
+
+.access {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.access-icon {
+    font-size: 72px;
+    margin-bottom: 12px;
+    animation: pulse 1.5s infinite;
+}
+
+.access h2 {
+    margin: 0 0 8px;
+    font-size: clamp(34px, 8vw, 64px);
+    letter-spacing: 3px;
+    color: #71e6a2;
+    text-shadow: 0 0 25px rgba(113,230,162,.35);
+}
+
+.access-subtitle {
+    color: #aab6ca;
+    font-size: 17px;
+    margin-bottom: 28px;
+}
+
+/* RESULTS */
+
+.results {
+    max-width: 650px;
+    margin: 0 auto 28px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.result-card {
+    background: #151c2b;
+    border: 1px solid #29344b;
+    border-radius: 12px;
+    padding: 15px;
+}
+
+.result-card-label {
+    color: #8490aa;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.result-card-value {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.round-results {
+    background: #151c2b;
+    border: 1px solid #29344b;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.round-results-title {
+    padding: 13px 16px;
+    border-bottom: 1px solid #29344b;
+    color: #aab6ca;
+    font-size: 13px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.round-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 12px 16px;
+    border-bottom: 1px solid #222b3d;
+    font-size: 14px;
+}
+
+.round-row:last-child {
+    border-bottom: none;
+}
+
+.round-row span:first-child {
+    font-weight: bold;
+}
+
+.round-row span:nth-child(2),
+.round-row span:nth-child(3) {
+    text-align: right;
+    color: #aab6ca;
+}
+
+.rating {
+    margin: 18px auto 25px;
+    padding: 15px;
+    border-radius: 12px;
+    background: #10261d;
+    border: 1px solid #2d7650;
+}
+
+.rating-label {
+    color: #8490aa;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.rating-value {
+    margin-top: 5px;
+    color: #71e6a2;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.fail {
+    color: #ff7181 !important;
+}
+
+.success {
+    color: #71e6a2 !important;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: .8;
+    }
+
+    50% {
+        transform: scale(1.1);
+        opacity: 1;
+    }
+}
+
+@keyframes inputPulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(.94);
+        filter: brightness(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes timerPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+@media (max-width: 600px) {
+
+    .app {
+        padding: 18px;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .color-btn {
+        height: 95px;
+    }
+
+    .result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .round-row {
+        grid-template-columns: 1fr 1fr 1fr;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- ================= GAME SCREEN ================= -->
+
+    <div id="gameScreen">
+
+        <div class="header">
+
+            <div class="title">
+
+                <div class="title-icon">
+                    🔐
+                </div>
+
+                <div>
+
+                    <h1>
+                        MEMORY SECURITY SYSTEM
+                    </h1>
+
+                    <div class="subtitle">
+                        Pattern verification protocol
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div id="systemStatus" class="status">
+                ● SYSTEM LOCKED
+            </div>
+
+        </div>
+
+
+        <div class="stats">
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Round
+                </div>
+
+                <div id="roundValue" class="stat-value">
+                    1 / 4
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Attempts
+                </div>
+
+                <div id="attemptValue" class="stat-value">
+                    0/3
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Speed
+                </div>
+
+                <div id="speedValue" class="stat-value">
+                    3×
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="progress-wrap">
+
+            <div class="progress-top">
+
+                <span>
+                    Security verification progress
+                </span>
+
+                <span id="progressText">
+                    0 / 4 rounds
+                </span>
+
+            </div>
+
+
+            <div class="progress">
+
+                <div
+                    id="progressBar"
+                    class="progress-bar">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div id="message" class="message">
+            Press START to begin the security verification.
+        </div>
+
+
+        <div id="countdown" class="countdown"></div>
+
+
+        <div
+            id="inputTimer"
+            class="input-timer">
+            ⏱ 12s
+        </div>
+
+
+        <div
+            id="inputProgress"
+            class="input-progress">
+        </div>
+
+
+        <div id="sequence" class="sequence"></div>
+
+
+        <div id="buttons" class="buttons">
+
+            <button
+                class="color-btn red"
+                data-color="red"
+                aria-label="Red">
+            </button>
+
+            <button
+                class="color-btn blue"
+                data-color="blue"
+                aria-label="Blue">
+            </button>
+
+            <button
+                class="color-btn green"
+                data-color="green"
+                aria-label="Green">
+            </button>
+
+            <button
+                class="color-btn yellow"
+                data-color="yellow"
+                aria-label="Yellow">
+            </button>
+
+            <button
+                class="color-btn purple"
+                data-color="purple"
+                aria-label="Purple">
+            </button>
+
+            <button
+                class="color-btn orange"
+                data-color="orange">
+            </button>
+
+        </div>
+
+
+        <div class="controls">
+
+            <button
+                id="startBtn"
+                class="control primary">
+                START GAME
+            </button>
+
+            <button
+                id="restartBtn"
+                class="control hidden">
+                RESTART
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= FINAL RESULTS SCREEN ================= -->
+
+    <div id="accessScreen" class="access hidden">
+
+        <div class="access-icon">
+            🔓
+        </div>
+
+        <h2>
+            ACCESS GRANTED
+        </h2>
+
+        <div class="access-subtitle">
+            Memory verification completed successfully.
+        </div>
+
+
+        <div class="results">
+
+            <div class="result-grid">
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Rounds Completed
+                    </div>
+
+                    <div
+                        id="finalRounds"
+                        class="result-card-value">
+                        4 / 4
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Total Attempts
+                    </div>
+
+                    <div
+                        id="finalAttempts"
+                        class="result-card-value">
+                        4
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Failed Attempts
+                    </div>
+
+                    <div
+                        id="finalFailures"
+                        class="result-card-value">
+                        0
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Accuracy
+                    </div>
+
+                    <div
+                        id="finalAccuracy"
+                        class="result-card-value">
+                        100%
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Total Input Time
+                    </div>
+
+                    <div
+                        id="finalTime"
+                        class="result-card-value">
+                        0.0s
+                    </div>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-card-label">
+                        Best Round
+                    </div>
+
+                    <div
+                        id="finalBestRound"
+                        class="result-card-value">
+                        Round 1
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ROUND-BY-ROUND RESULTS -->
+
+            <div class="round-results">
+
+                <div class="round-results-title">
+                    Round Performance
+                </div>
+
+                <div id="roundResultsList"></div>
+
+            </div>
+
+
+            <!-- PERFORMANCE RATING -->
+
+            <div class="rating">
+
+                <div class="rating-label">
+                    Overall Performance
+                </div>
+
+                <div
+                    id="performanceRating"
+                    class="rating-value">
+                    EXCELLENT
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <button
+            id="playAgainBtn"
+            class="control primary">
+            PLAY AGAIN
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   GAME CONFIGURATION
+   ========================================================= */
+
+const colors = [
+    "red",
+    "blue",
+    "green",
+    "yellow",
+    "purple",
+    "orange"
+];
+
+
+const rounds = [
+
+    {
+        length: 3,
+        speed: 3
+    },
+
+    {
+        length: 4,
+        speed: 4
+    },
+
+    {
+        length: 6,
+        speed: 6
+    },
+
+    {
+        length: 7,
+        speed: 7
+    }
+
+];
+
+
+const MAX_ATTEMPTS = 3;
+
+const INPUT_TIME_LIMIT = 12;
+
+const TOTAL_ROUNDS = rounds.length;
+
+
+/* =========================================================
+   GAME STATE
+   ========================================================= */
+
+let round = 0;
+
+let attempts = 0;
+
+let totalAttempts = 0;
+
+let failedAttempts = 0;
+
+let sequence = [];
+
+let playerSequence = [];
+
+let acceptingInput = false;
+
+let gameStarted = false;
+
+let sessionId = 0;
+
+let timers = [];
+
+let inputTimerInterval = null;
+
+let inputTimeRemaining = INPUT_TIME_LIMIT;
+
+let audioContext = null;
+
+
+/*
+    Results tracking.
+*/
+
+let roundResults = [];
+
+let currentRoundStartTime = null;
+
+
+/* =========================================================
+   DOM ELEMENTS
+   ========================================================= */
+
+const gameScreen =
+    document.getElementById("gameScreen");
+
+const accessScreen =
+    document.getElementById("accessScreen");
+
+const systemStatus =
+    document.getElementById("systemStatus");
+
+const roundValue =
+    document.getElementById("roundValue");
+
+const attemptValue =
+    document.getElementById("attemptValue");
+
+const speedValue =
+    document.getElementById("speedValue");
+
+const progressText =
+    document.getElementById("progressText");
+
+const progressBar =
+    document.getElementById("progressBar");
+
+const message =
+    document.getElementById("message");
+
+const countdown =
+    document.getElementById("countdown");
+
+const inputTimer =
+    document.getElementById("inputTimer");
+
+const inputProgress =
+    document.getElementById("inputProgress");
+
+const sequenceDisplay =
+    document.getElementById("sequence");
+
+const buttons =
+    [...document.querySelectorAll(".color-btn")];
+
+
+/* =========================================================
+   AUDIO
+   ========================================================= */
+
+function setupAudio() {
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+    if (audioContext.state === "suspended") {
+
+        audioContext.resume();
+
+    }
+
+}
+
+
+function beep(
+    frequency,
+    duration = 0.12,
+    type = "sine",
+    volume = 0.05
+) {
+
+    if (!audioContext) return;
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+    oscillator.type = type;
+
+    oscillator.frequency.value =
+        frequency;
+
+    gain.gain.setValueAtTime(
+        volume,
+        audioContext.currentTime
+    );
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+    oscillator.connect(gain);
+
+    gain.connect(
+        audioContext.destination
+    );
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime + duration
+    );
+}
+
+
+function successSound() {
+
+    beep(523, .12);
+
+    setTimeout(
+        () => beep(659, .12),
+        100
+    );
+
+    setTimeout(
+        () => beep(784, .18),
+        200
+    );
+}
+
+
+function failureSound() {
+
+    beep(
+        180,
+        .18,
+        "sawtooth",
+        .045
+    );
+
+    setTimeout(
+        () => beep(
+            120,
+            .25,
+            "sawtooth",
+            .04
+        ),
+        140
+    );
+}
+
+
+/* =========================================================
+   TIMER MANAGEMENT
+   ========================================================= */
+
+function safeTimeout(callback, delay) {
+
+    const timer =
+        setTimeout(() => {
+
+            timers =
+                timers.filter(
+                    t => t !== timer
+                );
+
+            callback();
+
+        }, delay);
+
+    timers.push(timer);
+
+    return timer;
+}
+
+
+function cancelTimers() {
+
+    timers.forEach(
+        timer => clearTimeout(timer)
+    );
+
+    timers = [];
+
+    stopInputTimer();
+}
+
+
+function wait(ms, currentSession) {
+
+    return new Promise(resolve => {
+
+        const timer =
+            setTimeout(() => {
+
+                timers =
+                    timers.filter(
+                        t => t !== timer
+                    );
+
+                resolve(
+                    currentSession === sessionId
+                );
+
+            }, ms);
+
+        timers.push(timer);
+    });
+}
+
+
+/* =========================================================
+   INPUT TIMER
+   ========================================================= */
+
+function resetInputTimerDisplay() {
+
+    inputTimeRemaining =
+        INPUT_TIME_LIMIT;
+
+    inputTimer.textContent =
+        `⏱ ${inputTimeRemaining}s`;
+
+    inputTimer.classList.remove(
+        "active",
+        "warning",
+        "danger"
+    );
+}
+
+
+function startInputTimer() {
+
+    stopInputTimer();
+
+    inputTimeRemaining =
+        INPUT_TIME_LIMIT;
+
+    inputTimer.textContent =
+        `⏱ ${inputTimeRemaining}s`;
+
+    inputTimer.classList.add(
+        "active"
+    );
+
+    inputTimer.classList.remove(
+        "warning",
+        "danger"
+    );
+
+
+    inputTimerInterval =
+        setInterval(() => {
+
+            if (!acceptingInput) {
+
+                stopInputTimer();
+
+                return;
+            }
+
+            inputTimeRemaining--;
+
+            inputTimer.textContent =
+                `⏱ ${inputTimeRemaining}s`;
+
+
+            if (
+                inputTimeRemaining <= 5 &&
+                inputTimeRemaining > 3
+            ) {
+
+                inputTimer.classList.add(
+                    "warning"
+                );
+            }
+
+
+            if (
+                inputTimeRemaining <= 3
+            ) {
+
+                inputTimer.classList.remove(
+                    "warning"
+                );
+
+                inputTimer.classList.add(
+                    "danger"
+                );
+            }
+
+
+            if (
+                inputTimeRemaining <= 0
+            ) {
+
+                stopInputTimer();
+
+                handleInputTimeout();
+            }
+
+        }, 1000);
+}
+
+
+function stopInputTimer() {
+
+    if (
+        inputTimerInterval !== null
+    ) {
+
+        clearInterval(
+            inputTimerInterval
+        );
+
+        inputTimerInterval = null;
+    }
+
+    inputTimer.classList.remove(
+        "active",
+        "warning",
+        "danger"
+    );
+
+    inputTimeRemaining =
+        INPUT_TIME_LIMIT;
+
+    inputTimer.textContent =
+        `⏱ ${INPUT_TIME_LIMIT}s`;
+}
+
+
+/* =========================================================
+   SEQUENCE GENERATION
+   ========================================================= */
+
+function generateSequence(length) {
+
+    const result = [];
+
+    for (
+        let i = 0;
+        i < length;
+        i++
+    ) {
+
+        let availableColors =
+            colors;
+
+        if (i > 0) {
+
+            availableColors =
+                colors.filter(
+                    color =>
+                        color !== result[i - 1]
+                );
+        }
+
+        const randomIndex =
+            Math.floor(
+                Math.random() *
+                availableColors.length
+            );
+
+        result.push(
+            availableColors[randomIndex]
+        );
+    }
+
+    return result;
+}
+
+
+/* =========================================================
+   UI
+   ========================================================= */
+
+function updateUI() {
+
+    const config =
+        rounds[round];
+
+    roundValue.textContent =
+        `${round + 1} / ${TOTAL_ROUNDS}`;
+
+    attemptValue.textContent =
+        `${attempts}/${MAX_ATTEMPTS}`;
+
+    speedValue.textContent =
+        `${config.speed}×`;
+
+    progressText.textContent =
+        `${round} / ${TOTAL_ROUNDS} rounds`;
+
+    progressBar.style.width =
+        `${(round / TOTAL_ROUNDS) * 100}%`;
+
+    inputProgress.textContent = "";
+
+    inputProgress.classList.remove(
+        "active"
+    );
+
+    sequenceDisplay.innerHTML = "";
+
+    sequence.forEach(() => {
+
+        const dot =
+            document.createElement("div");
+
+        dot.className =
+            "sequence-dot";
+
+        sequenceDisplay.appendChild(dot);
+    });
+}
+
+
+/* =========================================================
+   INPUT PROGRESS
+   ========================================================= */
+
+function updateInputProgress() {
+
+    if (!acceptingInput) {
+
+        inputProgress.textContent = "";
+
+        inputProgress.classList.remove(
+            "active"
+        );
+
+        return;
+    }
+
+    inputProgress.textContent =
+        `${playerSequence.length} / ${sequence.length}`;
+
+    inputProgress.classList.add(
+        "active"
+    );
+
+    const dots =
+        [
+            ...document.querySelectorAll(
+                ".sequence-dot"
+            )
+        ];
+
+    dots.forEach((dot, index) => {
+
+        dot.classList.toggle(
+            "completed",
+            index < playerSequence.length
+        );
+    });
+}
+
+
+/* =========================================================
+   BUTTONS
+   ========================================================= */
+
+function setButtonsEnabled(enabled) {
+
+    buttons.forEach(
+        btn => btn.disabled = !enabled
+    );
+}
+
+
+/* =========================================================
+   FLASH
+   ========================================================= */
+
+function flashButton(
+    color,
+    duration,
+    currentSession
+) {
+
+    return new Promise(resolve => {
+
+        if (
+            currentSession !== sessionId
+        ) {
+
+            resolve(false);
+
+            return;
+        }
+
+        const btn =
+            document.querySelector(
+                `[data-color="${color}"]`
+            );
+
+        if (!btn) {
+
+            resolve(false);
+
+            return;
+        }
+
+        btn.classList.add("flash");
+
+        const frequencies = {
+
+            red: 330,
+            blue: 440,
+            green: 550,
+            yellow: 660,
+            purple: 770,
+            orange: 880
+
+        };
+
+        beep(
+            frequencies[color],
+            Math.min(
+                duration / 1000 * .8,
+                .15
+            )
+        );
+
+        const timer =
+            setTimeout(() => {
+
+                timers =
+                    timers.filter(
+                        t => t !== timer
+                    );
+
+                btn.classList.remove(
+                    "flash"
+                );
+
+                resolve(
+                    currentSession ===
+                    sessionId
+                );
+
+            }, duration);
+
+        timers.push(timer);
+    });
+}
+
+
+/* =========================================================
+   COUNTDOWN
+   ========================================================= */
+
+async function countdownBeforeSequence(
+    currentSession
+) {
+
+    countdown.textContent = "";
+
+    for (
+        let i = 3;
+        i >= 1;
+        i--
+    ) {
+
+        if (
+            currentSession !== sessionId
+        ) {
+
+            return false;
+        }
+
+        countdown.textContent = i;
+
+        beep(
+            400 + (3 - i) * 100,
+            .1
+        );
+
+        const stillValid =
+            await wait(
+                650,
+                currentSession
+            );
+
+        if (!stillValid) {
+
+            return false;
+        }
+    }
+
+    countdown.textContent = "GO";
+
+    beep(700, .1);
+
+    const stillValid =
+        await wait(
+            350,
+            currentSession
+        );
+
+    if (!stillValid) {
+
+        return false;
+    }
+
+    countdown.textContent = "";
+
+    return true;
+}
+
+
+/* =========================================================
+   SHOW SEQUENCE
+   ========================================================= */
+
+async function showSequence(
+    currentSession
+) {
+
+    if (
+        currentSession !== sessionId
+    ) {
+
+        return;
+    }
+
+    acceptingInput = false;
+
+    stopInputTimer();
+
+    setButtonsEnabled(false);
+
+    const speed =
+        rounds[round].speed;
+
+    const flashDuration =
+        1000 / speed;
+
+    const gap =
+        Math.max(
+            55,
+            flashDuration * .30
+        );
+
+    message.textContent =
+        `Memorise the ${sequence.length}-step sequence...`;
+
+    const dots =
+        [
+            ...document.querySelectorAll(
+                ".sequence-dot"
+            )
+        ];
+
+    for (
+        let i = 0;
+        i < sequence.length;
+        i++
+    ) {
+
+        if (
+            currentSession !== sessionId
+        ) {
+
+            return;
+        }
+
+        if (dots[i]) {
+
+            dots[i].classList.add(
+                "active"
+            );
+        }
+
+        const valid =
+            await flashButton(
+                sequence[i],
+                flashDuration,
+                currentSession
+            );
+
+        if (!valid) {
+
+            return;
+        }
+
+        if (dots[i]) {
+
+            dots[i].classList.remove(
+                "active"
+            );
+        }
+
+        const stillValid =
+            await wait(
+                gap,
+                currentSession
+            );
+
+        if (!stillValid) {
+
+            return;
+        }
+    }
+
+    if (
+        currentSession !== sessionId
+    ) {
+
+        return;
+    }
+
+    message.textContent =
+        "Your turn — reproduce the pattern.";
+
+    acceptingInput = true;
+
+    setButtonsEnabled(true);
+
+    updateInputProgress();
+
+    /*
+        Start the 12-second timer.
+    */
+
+    startInputTimer();
+
+    /*
+        Start timing this round's
+        actual player input.
+    */
+
+    currentRoundStartTime =
+        performance.now();
+}
+
+
+/* =========================================================
+   START ROUND
+   ========================================================= */
+
+async function startRound(
+    currentSession = sessionId
+) {
+
+    if (
+        currentSession !== sessionId
+    ) {
+
+        return;
+    }
+
+    playerSequence = [];
+
+    /*
+        Generate sequence only when
+        entering a new round.
+    */
+
+    if (
+        sequence.length === 0
+    ) {
+
+        sequence =
+            generateSequence(
+                rounds[round].length
+            );
+    }
+
+    updateUI();
+
+    const stillValid =
+        await wait(
+            400,
+            currentSession
+        );
+
+    if (!stillValid) {
+
+        return;
+    }
+
+    const countdownValid =
+        await countdownBeforeSequence(
+            currentSession
+        );
+
+    if (!countdownValid) {
+
+        return;
+    }
+
+    await showSequence(
+        currentSession
+    );
+}
+
+
+/* =========================================================
+   RECORD FAILED ATTEMPT
+   ========================================================= */
+
+function recordFailure() {
+
+    attempts++;
+
+    totalAttempts++;
+
+    failedAttempts++;
+
+    updateUI();
+}
+
+
+/* =========================================================
+   INPUT TIMEOUT
+   ========================================================= */
+
+function handleInputTimeout() {
+
+    if (!acceptingInput) {
+
+        return;
+    }
+
+    acceptingInput = false;
+
+    setButtonsEnabled(false);
+
+    stopInputTimer();
+
+    recordFailure();
+
+    failureSound();
+
+
+    if (
+        attempts >= MAX_ATTEMPTS
+    ) {
+
+        message.textContent =
+            "⏱ TIME EXPIRED — 3/3 ATTEMPTS FAILED — SYSTEM RESET";
+
+        message.className =
+            "message fail";
+
+        safeTimeout(() => {
+
+            resetToRoundOne();
+
+            safeTimeout(() => {
+
+                startRound(sessionId);
+
+            }, 800);
+
+        }, 1300);
+
+        return;
+    }
+
+
+    message.textContent =
+        `⏱ TIME EXPIRED — ATTEMPT ${attempts}/${MAX_ATTEMPTS}`;
+
+    message.className =
+        "message fail";
+
+
+    safeTimeout(() => {
+
+        if (
+            !gameStarted ||
+            round >= TOTAL_ROUNDS
+        ) {
+
+            return;
+        }
+
+        message.className =
+            "message";
+
+        startRound(sessionId);
+
+    }, 1300);
+}
+
+
+/* =========================================================
+   PLAYER INPUT
+   ========================================================= */
+
+function handlePlayerInput(color) {
+
+    if (!acceptingInput) {
+
+        return;
+    }
+
+    setupAudio();
+
+    playerSequence.push(color);
+
+    const currentIndex =
+        playerSequence.length - 1;
+
+    const clickedButton =
+        document.querySelector(
+            `[data-color="${color}"]`
+        );
+
+    if (clickedButton) {
+
+        clickedButton.classList.add(
+            "correct-input"
+        );
+
+        safeTimeout(() => {
+
+            clickedButton.classList.remove(
+                "correct-input"
+            );
+
+        }, 180);
+    }
+
+
+    /*
+        WRONG INPUT
+    */
+
+    if (
+        playerSequence[currentIndex] !==
+        sequence[currentIndex]
+    ) {
+
+        acceptingInput = false;
+
+        setButtonsEnabled(false);
+
+        stopInputTimer();
+
+        recordFailure();
+
+        failureSound();
+
+
+        if (
+            attempts >= MAX_ATTEMPTS
+        ) {
+
+            message.textContent =
+                "✖ 3/3 ATTEMPTS FAILED — SYSTEM RESET";
+
+            message.className =
+                "message fail";
+
+            safeTimeout(() => {
+
+                resetToRoundOne();
+
+                safeTimeout(() => {
+
+                    startRound(sessionId);
+
+                }, 800);
+
+            }, 1300);
+
+            return;
+        }
+
+
+        message.textContent =
+            `✖ INCORRECT PATTERN — ATTEMPT ${attempts}/${MAX_ATTEMPTS}`;
+
+        message.className =
+            "message fail";
+
+
+        safeTimeout(() => {
+
+            if (
+                !gameStarted ||
+                round >= TOTAL_ROUNDS
+            ) {
+
+                return;
+            }
+
+            message.className =
+                "message";
+
+            startRound(sessionId);
+
+        }, 1300);
+
+        return;
+    }
+
+
+    /*
+        Correct input.
+    */
+
+    beep(
+        500 + currentIndex * 50,
+        .08
+    );
+
+    updateInputProgress();
+
+
+    /*
+        COMPLETE SEQUENCE
+    */
+
+    if (
+        playerSequence.length ===
+        sequence.length
+    ) {
+
+        acceptingInput = false;
+
+        setButtonsEnabled(false);
+
+        stopInputTimer();
+
+
+        /*
+            Calculate this round's
+            input time.
+        */
+
+        const roundTime =
+            (
+                performance.now() -
+                currentRoundStartTime
+            ) / 1000;
+
+
+        roundResults.push({
+
+            round:
+                round + 1,
+
+            time:
+                roundTime,
+
+            attempts:
+                attempts,
+
+            sequenceLength:
+                sequence.length,
+
+            speed:
+                rounds[round].speed
+
+        });
+
+
+        message.textContent =
+            "✓ PATTERN VERIFIED";
+
+        message.className =
+            "message success";
+
+        successSound();
+
+
+        /*
+            Move to next round.
+        */
+
+        round++;
+
+
+        progressText.textContent =
+            `${round} / ${TOTAL_ROUNDS} rounds`;
+
+        progressBar.style.width =
+            `${(round / TOTAL_ROUNDS) * 100}%`;
+
+
+        /*
+            ALL ROUNDS COMPLETE.
+        */
+
+        if (
+            round >= TOTAL_ROUNDS
+        ) {
+
+            safeTimeout(
+                showAccessGranted,
+                1200
+            );
+
+            return;
+        }
+
+
+        /*
+            Reset attempts for the
+            next round.
+        */
+
+        attempts = 0;
+
+        sequence = [];
+
+        playerSequence = [];
+
+
+        safeTimeout(() => {
+
+            message.className =
+                "message";
+
+            startRound(sessionId);
+
+        }, 1200);
+    }
+}
+
+
+/* =========================================================
+   RESET TO ROUND 1
+   ========================================================= */
+
+function resetToRoundOne() {
+
+    round = 0;
+
+    attempts = 0;
+
+    sequence = [];
+
+    playerSequence = [];
+
+    acceptingInput = false;
+
+    stopInputTimer();
+
+    roundValue.textContent =
+        `1 / ${TOTAL_ROUNDS}`;
+
+    attemptValue.textContent =
+        `0/${MAX_ATTEMPTS}`;
+
+    speedValue.textContent =
+        `${rounds[0].speed}×`;
+
+    progressText.textContent =
+        `0 / ${TOTAL_ROUNDS} rounds`;
+
+    progressBar.style.width =
+        "0%";
+
+    countdown.textContent = "";
+
+    inputProgress.textContent = "";
+
+    inputProgress.classList.remove(
+        "active"
+    );
+
+    sequenceDisplay.innerHTML = "";
+
+    setButtonsEnabled(false);
+
+    message.className =
+        "message";
+
+    message.textContent =
+        "SYSTEM RESET — RETURNING TO ROUND 1";
+}
+
+
+/* =========================================================
+   PERFORMANCE RATING
+   ========================================================= */
+
+function getPerformanceRating() {
+
+    /*
+        Minimum possible total attempts = 4
+        Maximum possible total attempts = 12
+    */
+
+    if (totalAttempts <= 5) {
+
+        return "EXCELLENT";
+
+    } else if (totalAttempts <= 7) {
+
+        return "VERY GOOD";
+
+    } else if (totalAttempts <= 9) {
+
+        return "GOOD";
+
+    } else {
+
+        return "PASSED";
+
+    }
+}
+
+
+/* =========================================================
+   FINAL RESULTS SCREEN
+   ========================================================= */
+
+function showAccessGranted() {
+
+    if (!gameStarted) {
+
+        return;
+    }
+
+    acceptingInput = false;
+
+    setButtonsEnabled(false);
+
+    stopInputTimer();
+
+
+    /*
+        Calculate accuracy.
+
+        Successful rounds = 4.
+
+        Every attempt is counted.
+    */
+
+    const successfulRounds =
+        TOTAL_ROUNDS;
+
+    const accuracy =
+        Math.round(
+            (
+                successfulRounds /
+                totalAttempts
+            ) * 100
+        );
+
+
+    /*
+        Total actual input time.
+    */
+
+    const totalInputTime =
+        roundResults.reduce(
+            (total, result) =>
+                total + result.time,
+            0
+        );
+
+
+    /*
+        Find fastest round.
+    */
+
+    let bestRound =
+        roundResults[0];
+
+
+    roundResults.forEach(result => {
+
+        if (
+            result.time <
+            bestRound.time
+        ) {
+
+            bestRound = result;
+        }
+
+    });
+
+
+    /*
+        Update summary cards.
+    */
+
+    document.getElementById(
+        "finalRounds"
+    ).textContent =
+        `${TOTAL_ROUNDS} / ${TOTAL_ROUNDS}`;
+
+
+    document.getElementById(
+        "finalAttempts"
+    ).textContent =
+        totalAttempts;
+
+
+    document.getElementById(
+        "finalFailures"
+    ).textContent =
+        failedAttempts;
+
+
+    document.getElementById(
+        "finalAccuracy"
+    ).textContent =
+        `${accuracy}%`;
+
+
+    document.getElementById(
+        "finalTime"
+    ).textContent =
+        `${totalInputTime.toFixed(1)}s`;
+
+
+    document.getElementById(
+        "finalBestRound"
+    ).textContent =
+        `Round ${bestRound.round}`;
+
+
+    /*
+        Build round-by-round results.
+    */
+
+    const resultsList =
+        document.getElementById(
+            "roundResultsList"
+        );
+
+
+    resultsList.innerHTML = "";
+
+
+    roundResults.forEach(result => {
+
+        const row =
+            document.createElement("div");
+
+
+        row.className =
+            "round-row";
+
+
+        row.innerHTML = `
+
+            <span>
+                Round ${result.round}
+            </span>
+
+            <span>
+                ${result.time.toFixed(1)}s
+            </span>
+
+            <span>
+                ${result.sequenceLength} steps @ ${result.speed}×
+            </span>
+
+        `;
+
+
+        resultsList.appendChild(row);
+
+    });
+
+
+    /*
+        Performance rating.
+    */
+
+    document.getElementById(
+        "performanceRating"
+    ).textContent =
+        getPerformanceRating();
+
+
+    /*
+        Change screens.
+    */
+
+    gameScreen.classList.add(
+        "hidden"
+    );
+
+    accessScreen.classList.remove(
+        "hidden"
+    );
+
+
+    systemStatus.textContent =
+        "● SYSTEM UNLOCKED";
+
+
+    systemStatus.classList.add(
+        "unlocked"
+    );
+
+
+    successSound();
+
+
+    safeTimeout(
+        successSound,
+        500
+    );
+}
+
+
+/* =========================================================
+   RESTART
+   ========================================================= */
+
+function restartGame() {
+
+    cancelTimers();
+
+    sessionId++;
+
+    gameStarted = false;
+
+    acceptingInput = false;
+
+
+    accessScreen.classList.add(
+        "hidden"
+    );
+
+    gameScreen.classList.remove(
+        "hidden"
+    );
+
+
+    document
+        .getElementById("startBtn")
+        .classList.remove("hidden");
+
+
+    document
+        .getElementById("restartBtn")
+        .classList.add("hidden");
+
+
+    round = 0;
+
+    attempts = 0;
+
+    totalAttempts = 0;
+
+    failedAttempts = 0;
+
+    sequence = [];
+
+    playerSequence = [];
+
+    roundResults = [];
+
+    currentRoundStartTime = null;
+
+
+    setButtonsEnabled(false);
+
+
+    message.className =
+        "message";
+
+    message.textContent =
+        "Press START to begin the security verification.";
+
+
+    countdown.textContent = "";
+
+    resetInputTimerDisplay();
+
+
+    inputProgress.textContent = "";
+
+    inputProgress.classList.remove(
+        "active"
+    );
+
+
+    sequenceDisplay.innerHTML = "";
+
+
+    roundValue.textContent =
+        `1 / ${TOTAL_ROUNDS}`;
+
+
+    attemptValue.textContent =
+        `0/${MAX_ATTEMPTS}`;
+
+
+    speedValue.textContent =
+        `${rounds[0].speed}×`;
+
+
+    progressText.textContent =
+        `0 / ${TOTAL_ROUNDS} rounds`;
+
+
+    progressBar.style.width =
+        "0%";
+
+
+    systemStatus.textContent =
+        "● SYSTEM LOCKED";
+
+
+    systemStatus.classList.remove(
+        "unlocked"
+    );
+}
+
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+
+buttons.forEach(btn => {
+
+    btn.addEventListener(
+        "click",
+        () => {
+
+            handlePlayerInput(
+                btn.dataset.color
+            );
+
+        }
+    );
+
+});
+
+
+document
+    .getElementById("startBtn")
+    .addEventListener(
+        "click",
+        startGame
+    );
+
+
+document
+    .getElementById("restartBtn")
+    .addEventListener(
+        "click",
+        restartGame
+    );
+
+
+document
+    .getElementById("playAgainBtn")
+    .addEventListener(
+        "click",
+        restartGame
+    );
+
+
+/* =========================================================
+   START GAME
+   ========================================================= */
+
+function startGame() {
+
+    cancelTimers();
+
+    sessionId++;
+
+    gameStarted = true;
+
+    round = 0;
+
+    attempts = 0;
+
+    totalAttempts = 0;
+
+    failedAttempts = 0;
+
+    sequence = [];
+
+    playerSequence = [];
+
+    roundResults = [];
+
+    currentRoundStartTime = null;
+
+    acceptingInput = false;
+
+    setupAudio();
+
+
+    systemStatus.textContent =
+        "● SYSTEM LOCKED";
+
+
+    systemStatus.classList.remove(
+        "unlocked"
+    );
+
+
+    document
+        .getElementById("startBtn")
+        .classList.add("hidden");
+
+
+    document
+        .getElementById("restartBtn")
+        .classList.remove("hidden");
+
+
+    message.className =
+        "message";
+
+    message.textContent =
+        "Initializing security verification...";
+
+
+    countdown.textContent = "";
+
+    resetInputTimerDisplay();
+
+
+    updateUI();
+
+
+    startRound(sessionId);
+}
+
+
+/* =========================================================
+   INITIAL STATE
+   ========================================================= */
+
+setButtonsEnabled(false);
+
+updateUI();
+
+resetInputTimerDisplay();
+
+</script>
+
+</body>
+</html>
